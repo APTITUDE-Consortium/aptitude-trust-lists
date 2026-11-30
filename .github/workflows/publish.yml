@@ -205,11 +205,24 @@ jobs:
           set -euo pipefail
           MODULE=$(echo "$PKCS11_URI" | sed -n 's/.*module=\([^;]*\).*/\1/p')
           TOKEN=$(echo "$PKCS11_URI" | sed -n 's/.*token=\([^;]*\).*/\1/p')
+          PIN=$(echo "$PKCS11_URI" | sed -n 's/.*pin=\([^;]*\).*/\1/p')
+          ys_session() {
+            # PIN = four hex digits of the authentication key ID + its password.
+            local conf="${YUBIHSM_PKCS11_CONF:-/etc/yubihsm_pkcs11.conf}"
+            YS=(-C "$(sed -n 's/^connector *= *//p' "$conf")" --authkey "$((16#${PIN:0:4}))" -p "${PIN:4}")
+          }
           echo "Module: $MODULE"
           echo "Token: $TOKEN"
           echo "Key label: $PKCS11_KEY_LABEL (ID: $PKCS11_KEY_ID)"
           echo "Cert label: $PKCS11_CERT_LABEL (ID: $PKCS11_KEY_ID)"
-          pkcs11-tool --module "$MODULE" --token-label "$TOKEN" --list-objects 2>&1 || true
+          if [ "$SIGNING_MODE" = yubihsm ]; then
+            # pkcs11-tool (OpenSC 0.27) crashes in yubihsm_pkcs11.so, so the
+            # token is inspected with yubihsm-shell using the same credentials.
+            ys_session
+            yubihsm-shell "${YS[@]}" -a list-objects 2>&1 | grep -v 'password' || true
+          else
+            pkcs11-tool --module "$MODULE" --token-label "$TOKEN" --list-objects 2>&1 || true
+          fi
 
       # ── Guard: the certificate must belong to the signing key ────
       # If these disagree, signing still succeeds and every published list
@@ -221,16 +234,28 @@ jobs:
           MODULE=$(echo "$PKCS11_URI" | sed -n 's/.*module=\([^;]*\).*/\1/p')
           TOKEN=$(echo "$PKCS11_URI" | sed -n 's/.*token=\([^;]*\).*/\1/p')
           PIN=$(echo "$PKCS11_URI" | sed -n 's/.*pin=\([^;]*\).*/\1/p')
+          ys_session() {
+            # PIN = four hex digits of the authentication key ID + its password.
+            local conf="${YUBIHSM_PKCS11_CONF:-/etc/yubihsm_pkcs11.conf}"
+            YS=(-C "$(sed -n 's/^connector *= *//p' "$conf")" --authkey "$((16#${PIN:0:4}))" -p "${PIN:4}")
+          }
 
           WORK=$(mktemp -d)
           trap 'rm -rf "$WORK"' EXIT
 
-          pkcs11-tool --module "$MODULE" --token-label "$TOKEN" --login --pin "$PIN" \
-            --read-object --type pubkey --label "$PKCS11_KEY_LABEL" -o "$WORK/key.der"
-          pkcs11-tool --module "$MODULE" --token-label "$TOKEN" --login --pin "$PIN" \
-            --read-object --type cert --label "$PKCS11_CERT_LABEL" -o "$WORK/cert.der"
-
-          openssl pkey -pubin -inform DER -in "$WORK/key.der" -outform DER -pubout > "$WORK/from-key.der"
+          if [ "$SIGNING_MODE" = yubihsm ]; then
+            ys_session
+            ID=$((16#${PKCS11_KEY_ID}))
+            yubihsm-shell "${YS[@]}" -a get-public-key -i "$ID" --out "$WORK/key.pem"
+            yubihsm-shell "${YS[@]}" -a get-opaque -i "$ID" --outformat binary --out "$WORK/cert.der"
+            openssl pkey -pubin -in "$WORK/key.pem" -outform DER -pubout > "$WORK/from-key.der"
+          else
+            pkcs11-tool --module "$MODULE" --token-label "$TOKEN" --login --pin "$PIN" \
+              --read-object --type pubkey --label "$PKCS11_KEY_LABEL" -o "$WORK/key.der"
+            pkcs11-tool --module "$MODULE" --token-label "$TOKEN" --login --pin "$PIN" \
+              --read-object --type cert --label "$PKCS11_CERT_LABEL" -o "$WORK/cert.der"
+            openssl pkey -pubin -inform DER -in "$WORK/key.der" -outform DER -pubout > "$WORK/from-key.der"
+          fi
           openssl x509 -inform DER -in "$WORK/cert.der" -pubkey -noout \
             | openssl pkey -pubin -outform DER -pubout > "$WORK/from-cert.der"
 
@@ -281,6 +306,8 @@ jobs:
             LIST_DIR="$dir" envsubst < "$template" > "$pipeline"
             echo "Pipeline content:"
             cat "$pipeline"
+            # force-audit: the HSM refuses to sign once its log buffer is full and unread.
+            [ "$SIGNING_MODE" != yubihsm ] || scripts/hsm-audit-drain.sh
             tsl-tool "$pipeline"
             rm -f "$pipeline"
             echo "::endgroup::"
@@ -295,6 +322,8 @@ jobs:
             echo "::group::Running $(basename "$p")"
             pipeline=$(mktemp --suffix=.yaml)
             envsubst < "$p" > "$pipeline"
+            # force-audit: the HSM refuses to sign once its log buffer is full and unread.
+            [ "$SIGNING_MODE" != yubihsm ] || scripts/hsm-audit-drain.sh
             tsl-tool "$pipeline"
             rm -f "$pipeline"
             echo "::endgroup::"

@@ -21,48 +21,70 @@ The signer is an *instance* on the signer host `carol` of the SIROS Foundation, 
 - its own GitHub runner for this repository with the labels `signer` and `aptitude-trust-lists`. The workflow selects it with `runs-on: [self-hosted, Linux, X64, signer, aptitude-trust-lists]`;
 - a PKCS#11 configuration of its own (`YUBIHSM_PKCS11_CONF`), so every job of the instance sees its HSM and no other.
 
-`scripts/signer-host.sh` creates and manages the instances; it is the same script that serves every instance of the host.
+`scripts/signer-host.sh` creates and manages the instances; it is the same script that serves every instance of the host (the maintained copy lives in `sirosfoundation/trust-lists`).
 
 ```sh
 # on the signer host
 ./signer-host.sh list-hsm                      # serial numbers of the attached YubiHSMs
 sudo ./signer-host.sh packages
 sudo ./signer-host.sh add aptitude-trust-lists \
-  --hsm-serial <serial of the APTITUDE HSM> \
+  --hsm-serial 0034332292 \
   --repo APTITUDE-Consortium/aptitude-trust-lists \
   --runner-token "$(gh api -X POST repos/APTITUDE-Consortium/aptitude-trust-lists/actions/runners/registration-token --jq .token)"
 ./signer-host.sh status
 ```
 
+## HSM assignment
+
+The YubiHSM with serial number **0034332292** on `carol` belongs to this repository, `APTITUDE-Consortium/aptitude-trust-lists`. `scripts/assignments.conf` records the assignment, and `signer-host.sh` reads it next to the script, so `add` refuses to attach this HSM to any other instance and refuses to attach another HSM to this instance. Releasing the HSM takes an explicit `unassign <serial> --confirm-hsm-wiped` after the HSM has been reset. Changes to the assignment are changes to `scripts/assignments.conf` and go through review by the repository owners.
+
 ## Key ceremony
 
-The ceremony runs on the signer host, with the person who holds the admin password present. The HSM belongs to this instance only. **Check the argument order before typing:** the positional syntax of `yubihsm-shell` differs between releases, so run `help put authkey`, `help generate asymmetric` and `help put option` first and adapt. What must hold: the labels below, `sign-ecdsa` and `get-opaque` as the only capabilities of the operational key, and a ceremony key that is deleted at the end.
+The ceremony of 2026-11-30 ran on `carol` with the HSM at factory state. The commands below are the ones that ran. The positional syntax of `yubihsm-shell` differs between releases (2.7.1 here), so run `help put authkey` and `help generate asymmetric` first when repeating it.
+
+| Object | ID | Label | Domain | Capabilities |
+| --- | --- | --- | --- | --- |
+| Admin authentication key | `0x0002` | `aptitude-admin` | all | all; replaced the factory key `0x0001`, which was deleted |
+| Wrap key (AES-256) | `0x0300` | `aptitude-wrap` | 1 | `export-wrapped`, `import-wrapped` |
+| Signing key (P-256) | `0x0301` | `aptitude-trust-lists-signing` | 1 | `sign-ecdsa`, `exportable-under-wrap` |
+| Root certificate | `0x0301` | `aptitude-trust-lists-root` | 1 | opaque object, read with `get-opaque` |
+| Operational authentication key | `0x0310` | `aptitude-trust-lists-ops` | 1 | `sign-ecdsa`, `get-opaque`, `get-log-entries` |
+
+A temporary ceremony key (`0x0311`, `sign-ecdsa,put-opaque,get-opaque,delete-opaque`) stored the certificate and was deleted afterwards. The passwords and the wrap key material sit offline with the repository owners.
 
 ```text
-yubihsm-shell -C yhusb://serial=<serial>
-> session open 1 password                       # factory default; replace it first
-> put authkey 0 0x0002 admin 1 all all <new admin password>
+yubihsm-shell -C yhusb://serial=0034332292
+> session open 1 password                        # factory default
+> put authkey 0 0x0002 aptitude-admin all all all <admin password>
 > session close 0
 > session open 2 <admin password>
-> delete 0 0x0001 authentication-key             # the factory key
-
-> generate asymmetric 0 0x0301 aptitude-trust-lists-signing 1 sign-ecdsa ecp256
-> put authkey 0 0x0310 aptitude-trust-lists-ops 1 sign-ecdsa,get-opaque none <ops password>
-> put authkey 0 0x0311 ceremony 1 sign-ecdsa,put-opaque,get-opaque none <ceremony password>
-> put option force-audit 01
+> delete 0 0x0001 authentication-key
+> put wrapkey 0 0x0300 aptitude-wrap 1 export-wrapped,import-wrapped sign-ecdsa,exportable-under-wrap <32 bytes hex>
+> generate asymmetric 0 0x0301 aptitude-trust-lists-signing 1 sign-ecdsa,exportable-under-wrap ecp256
+> put authkey 0 0x0310 aptitude-trust-lists-ops 1 sign-ecdsa,get-opaque,get-log-entries none <ops password>
+> put authkey 0 0x0311 aptitude-ceremony 1 sign-ecdsa,put-opaque,get-opaque,delete-opaque none <ceremony password>
+> put option 0 force-audit 01
 ```
 
-Create the root certificate for the key with the ceremony key (the tool stores it in the HSM and writes the public certificate):
+The root certificate comes from `tsl-tool` (v0.8.4) signing with the ceremony key, and the tool stores it in the HSM under the label `aptitude-trust-lists-root`:
 
 ```sh
 export YUBIHSM_PKCS11_CONF=/etc/signers/aptitude-trust-lists/yubihsm_pkcs11.conf
 tsl-tool -selfsign-cert \
   -pkcs11-uri "pkcs11:module=/usr/lib/x86_64-linux-gnu/pkcs11/yubihsm_pkcs11.so;pin=0311<ceremony password>;token=YubiHSM" \
-  -key-label aptitude-trust-lists-signing -cert-label aptitude-trust-lists-root \
-  -subject "APTITUDE trust lists" -days 3650 -output certs/root-signer.pem
+  -key-label aptitude-trust-lists-signing -key-id 0301 -cert-label aptitude-trust-lists-root \
+  -subject "APTITUDE Trust Lists" -days 3650 -output certs/root-signer.pem
 ```
 
-Then delete the ceremony key (`delete 0 0x0311 authentication-key`), commit `certs/root-signer.pem` through a pull request, and store the admin and ops passwords offline. A wrapped backup on a second HSM follows the procedure of the SIROS `wrpac-ca-workflows` repository (`docs/hsm-ceremony.md`); decide at generation whether the key may be exported under wrap, because `exportable-under-wrap` cannot be added later.
+`certs/root-signer.pem` is the trust anchor: subject `CN=APTITUDE Trust Lists`, valid to 2036-11-27, SHA-256 fingerprint `AD:D3:26:AE:6E:FB:07:FE:0B:4D:0D:03:49:52:61:B5:9C:06:CD:7C:E4:53:C5:C3:8C:C8:E3:33:A5:B1:F4:A7`. The operational key signs and reads the certificate and cannot create, delete or export anything.
+
+### Audit log
+
+`force-audit` is on: the HSM refuses every operation once its 62-entry log buffer is full and unread. The operational key holds `get-log-entries` so that the signer host can read the log into `/var/log/signers/` and mark it consumed. The entries of the ceremony are in `/var/log/signers/aptitude-trust-lists-audit-ceremony.log`.
+
+### Backup
+
+The signing key is `exportable-under-wrap`. A second YubiHSM receives a copy by loading the same wrap key material (`put wrapkey`), then `get wrapped` on this HSM and `put wrapped` on the second one, following `docs/hsm-ceremony.md` of the SIROS `wrpac-ca-workflows` repository.
 
 ## Repository settings
 
