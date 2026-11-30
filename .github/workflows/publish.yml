@@ -306,6 +306,8 @@ jobs:
             LIST_DIR="$dir" envsubst < "$template" > "$pipeline"
             echo "Pipeline content:"
             cat "$pipeline"
+            # force-audit: the HSM refuses to sign once its log buffer is full and unread.
+            [ "$SIGNING_MODE" != yubihsm ] || scripts/hsm-audit-drain.sh
             tsl-tool "$pipeline"
             rm -f "$pipeline"
             echo "::endgroup::"
@@ -320,6 +322,8 @@ jobs:
             echo "::group::Running $(basename "$p")"
             pipeline=$(mktemp --suffix=.yaml)
             envsubst < "$p" > "$pipeline"
+            # force-audit: the HSM refuses to sign once its log buffer is full and unread.
+            [ "$SIGNING_MODE" != yubihsm ] || scripts/hsm-audit-drain.sh
             tsl-tool "$pipeline"
             rm -f "$pipeline"
             echo "::endgroup::"
