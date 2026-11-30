@@ -1,0 +1,14 @@
+operatorNames:
+  - language: en
+    value: "APTITUDE Consortium"
+
+schemeName:
+  - language: en
+    value: "APTITUDE EAA Providers"
+
+schemeType: "http://uri.etsi.org/19602/LoTEType/EUPubEAAProvidersList"
+territory: "EU"
+sequenceNumber: 1
+
+distributionPoints:
+  - "https://trust-lists.aptitude.digital-identity-wallet.eu/eaa-providers.xml"

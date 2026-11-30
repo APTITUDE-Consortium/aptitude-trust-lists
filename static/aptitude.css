@@ -1,0 +1,78 @@
+/* Look and feel of the APTITUDE website (https://aptitude.digital-identity-wallet.eu):
+   deep purple header and footer, yellow accents, pill buttons, Circular typeface with a system fallback. */
+:root {
+  --purple: #1c023d;
+  --yellow: #fbee00;
+  --yellow-dark: #81702b;
+  --link: #0a58ca;
+  --line: #e3dff0;
+  --tint: #f6f3fb;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; color: var(--purple); background: #fff; line-height: 1.55;
+  font-family: Circular, "Helvetica Neue", Arial, system-ui, sans-serif; }
+img { max-width: 100%; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.skip-link { position: absolute; top: -48px; left: 0; background: #000; color: #fff; padding: 8px 16px;
+  z-index: 100; text-decoration: none; transition: top .3s; }
+.skip-link:focus { top: 0; }
+
+/* Header */
+.site-header { background: var(--purple); min-height: 150px; display: flex; align-items: center; }
+.header-inner { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 1rem; display: flex;
+  align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+.logo-aptitude { display: block; width: 320px; height: auto; }
+.site-nav ul { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 1.75rem; flex-wrap: wrap; }
+.site-nav a { position: relative; color: #fff; font-size: 1.05rem; padding-bottom: 4px; text-decoration: none; transition: color .2s; }
+.site-nav a:hover, .site-nav a[aria-current] { color: var(--yellow); }
+.site-nav a[aria-current]::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; background: var(--yellow); }
+.social-icon { display: inline-flex; width: 38px; height: 38px; padding: 5px; border-radius: 50%; background: var(--yellow); transition: background .2s; }
+.site-nav a.social-icon { padding: 5px; }
+.social-icon:hover { background: var(--yellow-dark); }
+.social-icon svg { width: 28px; height: 28px; fill: var(--purple); }
+
+/* Content */
+.site-main { max-width: 1140px; margin: 0 auto; padding: 50px 1rem; }
+h1 { font-size: 2.5rem; font-weight: 700; margin: 0 0 .5rem; }
+h2 { font-size: 1.5rem; font-weight: 700; margin: 2.75rem 0 .5rem; }
+.lead { font-size: 1.1rem; max-width: 52rem; }
+.domain { font-size: .95rem; color: #4b3a63; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0 2rem; }
+th, td { text-align: left; padding: .8rem 1rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { background: var(--purple); color: #fff; font-weight: 500; font-size: .85rem; letter-spacing: .04em; text-transform: uppercase; }
+tbody tr:hover { background: var(--tint); }
+td .name { font-weight: 700; }
+td .what { display: block; font-size: .85rem; color: #4b3a63; }
+code { background: var(--tint); padding: .1rem .4rem; border-radius: 4px; font-size: .9em; }
+.empty { color: #4b3a63; font-size: .95rem; }
+.btn { display: inline-block; margin: 0 .3rem .3rem 0; padding: 5px 16px; border-radius: 50px; border: 1px solid var(--purple);
+  background: var(--purple); color: #fff; font-size: .9rem; text-decoration: none; transition: all .2s; }
+.btn:hover { background: #fff; color: var(--purple); text-decoration: none; }
+.btn-outline { background: #fff; color: var(--purple); }
+.btn-outline:hover { background: var(--purple); color: #fff; }
+.fingerprint { font-size: .8em; word-break: break-all; }
+
+/* Footer */
+.site-footer { background: var(--purple); color: #fff; min-height: 150px; padding: 2.25rem 1rem; }
+.footer-inner { max-width: 1140px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.75rem; }
+.footer-row { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; }
+.site-footer a { color: #fff; text-decoration: none; }
+.site-footer a:hover { color: var(--yellow); text-decoration: none; }
+.site-footer .btn-blanc { display: inline-block; padding: 10px 20px; border-radius: 50px; border: 1px solid #fff; background: #fff; color: var(--purple); transition: all .2s; }
+.site-footer .btn-blanc:hover { background: var(--purple); color: #fff; }
+.provided-by { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; font-size: .95rem; }
+.provided-by .logo-badge { display: inline-flex; background: #fff; border-radius: 10px; padding: .4rem .8rem; }
+.provided-by .logo-badge:hover { background: var(--yellow); }
+.provided-by img { display: block; height: 34px; width: auto; }
+.build-info { font-size: .8rem; opacity: .8; margin: 0; }
+.build-info a { text-decoration: underline; }
+
+@media (max-width: 768px) {
+  .site-header { min-height: 110px; padding: 1rem 0; }
+  .logo-aptitude { width: 260px; }
+  h1 { font-size: 2rem; }
+  .site-nav ul { gap: 1rem 1.25rem; }
+  th, td { padding: .6rem .5rem; }
+}

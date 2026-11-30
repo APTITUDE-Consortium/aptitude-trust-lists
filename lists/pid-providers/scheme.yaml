@@ -1,0 +1,14 @@
+operatorNames:
+  - language: en
+    value: "APTITUDE Consortium"
+
+schemeName:
+  - language: en
+    value: "APTITUDE PID Providers"
+
+schemeType: "http://uri.etsi.org/19602/LoTEType/EUPIDProvidersList"
+territory: "EU"
+sequenceNumber: 1
+
+distributionPoints:
+  - "https://trust-lists.aptitude.digital-identity-wallet.eu/pid-providers.xml"

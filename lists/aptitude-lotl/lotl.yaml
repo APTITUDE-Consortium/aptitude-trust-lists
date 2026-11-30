@@ -1,0 +1,47 @@
+operatorNames:
+  - language: en
+    value: "APTITUDE Consortium"
+
+schemeName:
+  - language: en
+    value: "APTITUDE List of Trusted Lists"
+
+schemeType: "http://uri.etsi.org/19602/LoTLType/EUListOfTrustedLists"
+
+territory: "EU"
+
+sequenceNumber: 1
+
+validityDays: 180
+
+pointers:
+  - location: "https://trust-lists.aptitude.digital-identity-wallet.eu/pid-providers.json"
+    schemeTerritory: "EU"
+    schemeType: "http://uri.etsi.org/19602/LoTEType/EUPIDProvidersList"
+    schemeOperatorNames:
+      - language: en
+        value: "APTITUDE Consortium"
+  - location: "https://trust-lists.aptitude.digital-identity-wallet.eu/wallet-providers.json"
+    schemeTerritory: "EU"
+    schemeType: "http://uri.etsi.org/19602/LoTEType/EUWalletProvidersList"
+    schemeOperatorNames:
+      - language: en
+        value: "APTITUDE Consortium"
+  - location: "https://trust-lists.aptitude.digital-identity-wallet.eu/wrpac-providers.json"
+    schemeTerritory: "EU"
+    schemeType: "http://uri.etsi.org/19602/LoTEType/EUWRPACProvidersList"
+    schemeOperatorNames:
+      - language: en
+        value: "APTITUDE Consortium"
+  - location: "https://trust-lists.aptitude.digital-identity-wallet.eu/wrprc-providers.json"
+    schemeTerritory: "EU"
+    schemeType: "http://uri.etsi.org/19602/LoTEType/EUWRPRCProvidersList"
+    schemeOperatorNames:
+      - language: en
+        value: "APTITUDE Consortium"
+  - location: "https://trust-lists.aptitude.digital-identity-wallet.eu/eaa-providers.json"
+    schemeTerritory: "EU"
+    schemeType: "http://uri.etsi.org/19602/LoTEType/EUPubEAAProvidersList"
+    schemeOperatorNames:
+      - language: en
+        value: "APTITUDE Consortium"
