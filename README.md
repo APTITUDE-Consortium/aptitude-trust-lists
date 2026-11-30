@@ -11,7 +11,9 @@ The service follows the trust-list service of the SIROS Foundation ([sirosfounda
 1. Each trust list is a directory under `lists/` with a `scheme.yaml`, a `.pipeline.yaml` and its entities as YAML and certificates.
 2. A pull request adds, changes or removes an entity. The `Validate PR` check builds every list.
 3. On merge to `main`, and every twelve hours, the `Publish Trust Lists` workflow runs [tsl-tool](https://github.com/sirosfoundation/g119612), signs each list and deploys the result to GitHub Pages.
-4. The site lists every list with its JSON, XML and signed (JWS) form, and the trust anchor.
+4. The site lists every list with its JSON, XML and signed (JWS) form, and the trust anchor. The [API page](https://trust-lists.aptitude.digital-identity-wallet.eu/api.html) shows how to fetch and verify them.
+
+Agents and contributors find the working agreements, the signing setup and the known pitfalls in [AGENTS.md](AGENTS.md).
 
 ## Lists
 
@@ -55,7 +57,7 @@ lists/<list>/
   .pipeline.yaml         pipeline of tsl-tool
   entities/<entity>/     entity.yaml with cert.pem or key.jwk
 certs/root-signer.pem    the published trust anchor
-scripts/                 landing page, status file and the signer host script
+scripts/                 landing page, API page, status file, audit-log drain and the signer host script
 static/                  logos and the stylesheet of the site
 docs/signing.md          signing modes, the signer and its key ceremony
 ```
