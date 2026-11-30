@@ -10,7 +10,7 @@ The trust lists are signed with a private key that never leaves a YubiHSM. This 
 | `yubihsm` | The signer runner of this repository | Key on the YubiHSM of this repository | Production |
 | `softhsm` | The signer runner | Persistent SoftHSM2 token | Staging |
 
-`DEFAULT_SIGNING_MODE` (repository variable) selects the mode of scheduled and push runs. A manual run can override it.
+`DEFAULT_SIGNING_MODE` (repository variable, `yubihsm` today) selects the mode of scheduled, push and manual runs; a manual run can choose another mode. The `deploy` job does not publish a `dev` build while the default is a hardware mode, because a site signed with an ephemeral key carries another trust anchor than the production site.
 
 ## The signer
 

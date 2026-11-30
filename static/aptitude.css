@@ -76,3 +76,7 @@ code { background: var(--tint); padding: .1rem .4rem; border-radius: 4px; font-s
   .site-nav ul { gap: 1rem 1.25rem; }
   th, td { padding: .6rem .5rem; }
 }
+
+pre { background: var(--tint); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.25rem; overflow-x: auto; margin: 1rem 0 1.5rem; font-size: .9rem; line-height: 1.5; }
+pre code { background: none; padding: 0; font-size: inherit; }
+main ul { max-width: 52rem; }
