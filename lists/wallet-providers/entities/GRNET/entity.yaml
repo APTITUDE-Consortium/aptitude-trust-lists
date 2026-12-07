@@ -1,0 +1,27 @@
+entityId: "https://grnet.gr/"
+
+names:
+  - language: en
+    value: "GRNET S.A."
+
+status: "http://uri.etsi.org/TrstSvc/TrustedList/Svcstatus/granted"
+
+address:
+  postal:
+    streetAddress: "7, Kifisias Av."
+    locality: "Athens"
+    postalCode: "11523"
+    countryName: "EL"
+  electronic:
+    - "https://grnet.gr/"
+
+informationURI:
+  - language: en
+    value: "https://demo.eudiw.grnet.gr/"
+
+services:
+  - serviceNames:
+      - language: en
+        value: "GRNET Wallet"
+    serviceType: "http://uri.etsi.org/19602/SvcType/WalletSolution/Issuance"
+    status: "http://uri.etsi.org/TrstSvc/TrustedList/Svcstatus/granted"
