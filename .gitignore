@@ -3,3 +3,4 @@ dist/
 !certs/root-signer.pem
 *.key
 softhsm2.conf
+*~
