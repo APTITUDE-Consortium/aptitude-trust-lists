@@ -3,6 +3,17 @@ names:
     value: "Aricoma Digital s.r.o."
 entityId: "https://lsps.demo.eudiw.cz"
 status: "http://uri.etsi.org/TrstSvc/TrustedList/Svcstatus/granted"
+address:
+  postal:
+    streetAddress: "Vinohradská 1511/230"
+    locality: "Praha"
+    postalCode: "10000"
+    countryName: "CZ"
+  electronic:
+    - "https://aricoma.com/"
+informationURI:
+  - language: en
+    value: "https://lsps.demo.eudiw.cz"
 services:
   - serviceNames:
       - language: en
