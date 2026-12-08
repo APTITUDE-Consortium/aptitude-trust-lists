@@ -11,6 +11,9 @@ address:
     countryName: "CZ"
   electronic:
     - "https://aricoma.com/"
+informationURI:
+  - language: en
+    value: "https://lsps.demo.eudiw.cz/pid-issuer"
 services:
   - serviceNames:
       - language: en
