@@ -1,0 +1,27 @@
+entityId: "https://www.pagopa.it"
+names:
+  - language: en
+    value: "PagoPA S.p.A."
+status: "http://uri.etsi.org/TrstSvc/TrustedList/Svcstatus/granted"   
+address:
+  postal:
+    streetAddress: "Piazza Colonna 370"        
+    locality: "Roma"
+    postalCode: "00187"
+    countryName: "IT"
+  electronic:
+    - "https://www.pagopa.it"
+informationURI:
+  - language: en
+    value: "https://www.pagopa.it/en/products-and-services/european-digital-identity-wallet-product/"
+  - language: en
+    value: "http://uri.etsi.org/19602/ListOfTrustedEntities/WalletProvider/IT"
+services:
+  - serviceNames:
+      - language: en
+        value: "PagoPA EUDI Wallet"
+    serviceType: "http://uri.etsi.org/19602/SvcType/WalletSolution/Issuance"
+  - serviceNames:
+      - language: en
+        value: "PagoPA EUDI Wallet"
+    serviceType: "http://uri.etsi.org/19602/SvcType/WalletSolution/Revocation"
