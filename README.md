@@ -38,6 +38,17 @@ The lists have no entities yet. Entities come from the registration process of A
        value: "Example Organisation"
    entityId: "https://example.org"
    status: "http://uri.etsi.org/TrstSvc/TrustedList/Svcstatus/granted"
+   address:
+     postal:
+       streetAddress: "Example 123"
+       locality: "City"
+       postalCode: "12345"
+       countryName: "XY"
+     electronic:
+       - "https://example.org/"
+   informationURI:
+     - language: en
+       value: "https://information.example.org"
    services:
      - serviceNames:
          - language: en
